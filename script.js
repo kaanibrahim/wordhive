@@ -98,12 +98,6 @@
      puzzle generation and word validation are cheap bitwise checks.
      ------------------------------------------------------------------ */
   const VOWELS = new Set(["a", "e", "i", "o", "u"]);
-  const LETTER_FREQ = { a:9,b:2,c:2,d:4,e:12,f:2,g:3,h:2,i:9,j:1,k:1,l:4,m:2,
-    n:6,o:8,p:2,q:1,r:6,s:4,t:6,u:4,v:2,w:2,x:1,y:2,z:1 };
-
-  // Use the full alphabet rather than a frequency-heavy pool so the daily
-  // letter set isn't anchored to the same few common letters every time.
-  const LETTER_POOL = Object.keys(LETTER_FREQ);
 
   function letterBit(ch) {
     return 1 << (ch.charCodeAt(0) - 97);
@@ -123,34 +117,43 @@
   /* ------------------------------------------------------------------
      Daily puzzle generation
      ------------------------------------------------------------------ */
+  const HIVE_SIZE = 9;
+
+  function maskLetters(mask) {
+    const letters = [];
+    for (let i = 0; i < 26; i++) {
+      if (mask & (1 << i)) letters.push(String.fromCharCode(97 + i));
+    }
+    return letters;
+  }
+
+  // Every letter set that is exactly spelled out by some word. Building the
+  // hive from one of these guarantees that a pangram always exists.
+  function pangramLetterSets() {
+    return [...new Set(WORD_MASKS)].filter((mask) => {
+      const letters = maskLetters(mask);
+      if (letters.length !== HIVE_SIZE) return false;
+      const vowelCount = letters.filter((c) => VOWELS.has(c)).length;
+      return vowelCount >= 2 && vowelCount <= 4;
+    });
+  }
+
   function puzzleQuality({ valid, pangramCount }) {
     return valid.length * 10 + pangramCount * 100;
   }
 
   function generatePuzzle(dateStr) {
     const rng = mulberry32(hashString(dateStr));
-    const MIN_WORDS = 30;
-    const MAX_ATTEMPTS = 2000;
+    // Compare a handful of random sets and keep the richest. More attempts
+    // would converge on the same few common letters every day.
+    const ATTEMPTS = 20;
+    const letterSets = pangramLetterSets();
     let best = null;
-    let bestQualified = null;
 
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-      const pool = seededShuffle(LETTER_POOL.slice(), rng);
-      const chosen = [];
-      const seen = new Set();
-      for (let i = 0; i < pool.length && chosen.length < 7; i++) {
-        const c = pool[i];
-        if (!seen.has(c)) {
-          seen.add(c);
-          chosen.push(c);
-        }
-      }
-      const vowelCount = chosen.filter((c) => VOWELS.has(c)).length;
-      if (vowelCount < 2 || vowelCount > 4) continue;
-
-      const centerIndex = Math.floor(rng() * chosen.length);
-      const center = chosen[centerIndex];
-      const allowedMask = chosen.reduce((m, c) => m | letterBit(c), 0);
+    for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+      const allowedMask = letterSets[Math.floor(rng() * letterSets.length)];
+      const letters = seededShuffle(maskLetters(allowedMask), rng);
+      const center = letters[Math.floor(rng() * letters.length)];
       const centerBit = letterBit(center);
 
       const valid = [];
@@ -163,32 +166,11 @@
         if (wm === allowedMask) pangramCount++;
       }
 
-      const candidate = { letters: chosen.slice(), center, valid, pangramCount, allowedMask };
-      if (!best || puzzleQuality(candidate) > puzzleQuality(best)) {
-        best = candidate;
-      }
-      if (valid.length >= MIN_WORDS && pangramCount >= 1) {
-        if (!bestQualified || puzzleQuality(candidate) > puzzleQuality(bestQualified)) {
-          bestQualified = candidate;
-        }
-      }
+      const candidate = { letters, center, valid, pangramCount, allowedMask };
+      if (!best || puzzleQuality(candidate) > puzzleQuality(best)) best = candidate;
     }
 
-    if (bestQualified) {
-      return bestQualified;
-    }
-
-    if (best) {
-      return best;
-    }
-
-    return {
-      letters: ["a", "e", "i", "o", "l", "n", "s"],
-      center: "a",
-      valid: [],
-      pangramCount: 0,
-      allowedMask: 0
-    };
+    return best;
   }
 
   /* ------------------------------------------------------------------
@@ -319,17 +301,16 @@
   setInterval(tickNextHive, 250);
 
   /* ------------------------------------------------------------------
-     Render honeycomb
+     Render letter wheel
      ------------------------------------------------------------------ */
   function wireLetterButton(button, ch) {
     button.addEventListener("pointerdown", (event) => {
-      if (event.pointerType !== "mouse") {
-        event.preventDefault();
-        tapLetter(ch);
-      }
+      if (event.button !== 0) return;
+      event.preventDefault();
+      tapLetter(ch);
     });
     button.addEventListener("click", (event) => {
-      // Pointer activation handles touch and pen input immediately.
+      // Mouse, touch and pen are handled on pointerdown; this is for keyboards.
       if (event.detail === 0 || !("PointerEvent" in window)) {
         tapLetter(ch);
       }
@@ -341,7 +322,7 @@
 
     const centerBtn = document.createElement("button");
     centerBtn.type = "button";
-    centerBtn.className = "hex-btn is-center hex-pos-0";
+    centerBtn.className = "wheel-btn is-center";
     centerBtn.textContent = puzzle.center.toUpperCase();
     centerBtn.setAttribute("aria-label", `Letter ${puzzle.center.toUpperCase()} (required)`);
     wireLetterButton(centerBtn, puzzle.center);
@@ -351,8 +332,11 @@
     outer.forEach((c, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `hex-btn hex-pos-${i + 1}`;
-      btn.textContent = c.toUpperCase();
+      btn.className = "wheel-btn is-outer";
+      btn.style.setProperty("--turn", `${(i * 360) / outer.length}deg`);
+      const label = document.createElement("span");
+      label.textContent = c.toUpperCase();
+      btn.appendChild(label);
       btn.setAttribute("aria-label", `Letter ${c.toUpperCase()}`);
       wireLetterButton(btn, c);
       hiveEl.appendChild(btn);
