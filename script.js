@@ -1,6 +1,7 @@
 /* ==========================================================================
    Word Hive
-   WORD_LIST is provided by words.js (loaded before this file).
+   WORD_LIST and EXTRA_WORDS are provided by words.js and words-extra.js
+   (loaded before this file).
    ========================================================================== */
 
 (function () {
@@ -112,7 +113,10 @@
   const WORD_MASKS = new Array(WORD_LIST.length);
   for (let i = 0; i < WORD_LIST.length; i++) WORD_MASKS[i] = wordMask(WORD_LIST[i]);
 
+  // Every word a player may enter. The daily letters and ranks use WORD_LIST
+  // alone, so adding extra words never changes them.
   const WORD_SET = new Set(WORD_LIST);
+  for (const word of EXTRA_WORDS) WORD_SET.add(word);
 
   /* ------------------------------------------------------------------
      Daily puzzle generation
@@ -544,7 +548,7 @@
 
   function renderPangramReveal() {
     const found = new Set(foundWords.filter((f) => f.pangram).map((f) => f.word));
-    const pangrams = puzzle.valid
+    const pangrams = [...WORD_SET]
       .filter((w) => isPangram(w, puzzle.allowedMask))
       .sort((a, b) => found.has(b) - found.has(a) || a.length - b.length);
 
