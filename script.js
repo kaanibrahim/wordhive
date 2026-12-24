@@ -301,17 +301,16 @@
   setInterval(tickNextHive, 250);
 
   /* ------------------------------------------------------------------
-     Render honeycomb
+     Render letter wheel
      ------------------------------------------------------------------ */
   function wireLetterButton(button, ch) {
     button.addEventListener("pointerdown", (event) => {
-      if (event.pointerType !== "mouse") {
-        event.preventDefault();
-        tapLetter(ch);
-      }
+      if (event.button !== 0) return;
+      event.preventDefault();
+      tapLetter(ch);
     });
     button.addEventListener("click", (event) => {
-      // Pointer activation handles touch and pen input immediately.
+      // Mouse, touch and pen are handled on pointerdown; this is for keyboards.
       if (event.detail === 0 || !("PointerEvent" in window)) {
         tapLetter(ch);
       }
@@ -323,7 +322,7 @@
 
     const centerBtn = document.createElement("button");
     centerBtn.type = "button";
-    centerBtn.className = "hex-btn is-center hex-pos-0";
+    centerBtn.className = "wheel-btn is-center";
     centerBtn.textContent = puzzle.center.toUpperCase();
     centerBtn.setAttribute("aria-label", `Letter ${puzzle.center.toUpperCase()} (required)`);
     wireLetterButton(centerBtn, puzzle.center);
@@ -333,8 +332,11 @@
     outer.forEach((c, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `hex-btn hex-pos-${i + 1}`;
-      btn.textContent = c.toUpperCase();
+      btn.className = "wheel-btn is-outer";
+      btn.style.setProperty("--turn", `${(i * 360) / outer.length}deg`);
+      const label = document.createElement("span");
+      label.textContent = c.toUpperCase();
+      btn.appendChild(label);
       btn.setAttribute("aria-label", `Letter ${c.toUpperCase()}`);
       wireLetterButton(btn, c);
       hiveEl.appendChild(btn);

@@ -252,78 +252,78 @@ body {
 .stat-timer.is-low .stat-value { color: var(--error); }
 
 /* ============================================================
-   Honeycomb
+   Letter wheel
    ============================================================ */
 .hive-wrap {
   display: flex;
   justify-content: center;
-  padding: 10px 0 4px;
+  padding: 10px 0;
   container-type: inline-size;
 }
 
-/* Nine cells in rows of 2, 5 and 2, sized so the row of 5 fits the panel. */
+/* A wheel: eight wedges around a round center button. */
 .hive {
-  --hs: min(20cqw, 104px); /* hex flat width, drives whole honeycomb scale */
+  --wheel: min(100cqw, clamp(200px, 38svh, 320px));
   position: relative;
-  width: calc(var(--hs) * 5);
-  height: calc(var(--hs) * 3.1);
+  width: var(--wheel);
+  height: var(--wheel);
+  border-radius: 50%;
+  overflow: hidden;
 }
 
-.hex-btn {
+.wheel-btn {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--hs);
-  height: calc(var(--hs) * 1.1547);
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   border: none;
   background: var(--honey-500);
   color: var(--comb-950);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: calc(var(--hs) * 0.34);
+  font-size: calc(var(--wheel) * 0.115);
+  line-height: 1;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.08s ease, background-color 0.15s ease;
+  transition: background-color 0.15s ease;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   user-select: none;
 }
-.hex-btn::after {
-  content: "";
-  position: absolute;
-  inset: 3%;
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-  border: 2px solid rgba(255,255,255,0.35);
-  pointer-events: none;
+.wheel-btn:hover { background: var(--honey-400); }
+.wheel-btn:active { background: var(--honey-300); }
+
+/* Each wedge is the same 45-degree slice, turned into place by --turn. The
+   wheel's rounded edge trims the outside; the letter is turned back upright. */
+.wheel-btn.is-outer {
+  inset: 0;
+  padding: 0;
+  clip-path: polygon(50% 48.4%, 29.95% 0%, 70.05% 0%);
+  transform: rotate(var(--turn));
 }
-.hex-btn:hover { background: var(--honey-400); }
-.hex-btn:active, .hex-btn.is-pressed { transform: translate(-50%, -50%) scale(0.93) !important; }
-.hex-btn:focus-visible {
-  outline: 3px solid var(--comb-950);
-  outline-offset: 3px;
+.wheel-btn.is-outer span {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(calc(var(--turn) * -1));
+}
+.wheel-btn.is-outer:focus-visible {
+  outline: none;
+  background: var(--honey-300);
 }
 
-.hex-btn.is-center {
+.wheel-btn.is-center {
+  inset: 32%;
+  padding: 0;
+  border-radius: 50%;
   background: var(--comb-950);
   color: var(--honey-400);
+  box-shadow: 0 0 0 calc(var(--wheel) * 0.012) var(--cream);
   z-index: 2;
 }
-.hex-btn.is-center::after { border-color: rgba(255,201,77,0.4); }
+.wheel-btn.is-center:active { transform: scale(0.95); }
+.wheel-btn.is-center:focus-visible {
+  outline: 3px solid var(--honey-400);
+  outline-offset: -7px;
+}
 
-.hex-pos-0 { transform: translate(-50%, -50%); }
-.hex-pos-1 { transform: translate(calc(-50% + var(--hs)), -50%); }
-.hex-pos-2 { transform: translate(calc(-50% - var(--hs)), -50%); }
-.hex-pos-3 { transform: translate(calc(-50% + var(--hs) * 0.5), calc(-50% - var(--hs) * 0.866)); }
-.hex-pos-4 { transform: translate(calc(-50% - var(--hs) * 0.5), calc(-50% - var(--hs) * 0.866)); }
-.hex-pos-5 { transform: translate(calc(-50% + var(--hs) * 0.5), calc(-50% + var(--hs) * 0.866)); }
-.hex-pos-6 { transform: translate(calc(-50% - var(--hs) * 0.5), calc(-50% + var(--hs) * 0.866)); }
-.hex-pos-7 { transform: translate(calc(-50% + var(--hs) * 2), -50%); }
-.hex-pos-8 { transform: translate(calc(-50% - var(--hs) * 2), -50%); }
-
-.hive.is-shuffling .hex-btn:not(.is-center) { animation: hex-settle 0.32s ease; }
+.hive.is-shuffling .wheel-btn.is-outer { animation: hex-settle 0.32s ease; }
 @keyframes hex-settle {
   0% { opacity: 0.4; }
   100% { opacity: 1; }
