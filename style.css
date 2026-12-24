@@ -475,6 +475,10 @@ body {
   font-weight: 800;
   margin-bottom: 18px;
 }
+.pangram-reveal { margin-bottom: 20px; }
+.pangram-reveal h2 { font-size: 1.1rem; margin: 0 0 10px; }
+.pangram-reveal .found-list { justify-content: center; }
+.pangram-more { color: var(--comb-700); font-size: 0.9rem; margin: 8px 0 0; }
 
 .submit-score-form { max-width: 340px; margin: 0 auto; }
 .submit-score-form label {

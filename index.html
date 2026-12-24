@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;0,6..12,800;1,6..12,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=2" />
+<link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
 
@@ -90,6 +90,12 @@
         <p class="end-rank">Hive rank: <strong id="finalRank">Beginner</strong></p>
         <p class="pangram-note hidden" id="pangramNote">🐝 Pangram found! You used every letter in one word.</p>
 
+        <div class="pangram-reveal">
+          <h2 id="pangramRevealHeading">Today's pangram</h2>
+          <ul class="found-list" id="pangramRevealList"></ul>
+          <p class="pangram-more hidden" id="pangramRevealMore"></p>
+        </div>
+
         <form id="submitScoreForm" class="submit-score-form">
           <label for="playerName">Save your score to today's leaderboard</label>
           <div class="submit-row">
@@ -137,6 +143,6 @@
 
 <script src="words.js?v=3"></script>
 <script src="supabase-config.js"></script>
-<script src="script.js?v=6"></script>
+<script src="script.js?v=7"></script>
 </body>
 </html>

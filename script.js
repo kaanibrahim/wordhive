@@ -261,6 +261,9 @@
   const finalScoreEl = $("finalScore");
   const finalRankEl = $("finalRank");
   const pangramNoteEl = $("pangramNote");
+  const pangramRevealHeadingEl = $("pangramRevealHeading");
+  const pangramRevealListEl = $("pangramRevealList");
+  const pangramRevealMoreEl = $("pangramRevealMore");
   const submitScoreForm = $("submitScoreForm");
   const playerNameInput = $("playerName");
   const saveConfirmEl = $("saveConfirm");
@@ -515,6 +518,39 @@
     }, 1000);
   }
 
+  // Some hives have dozens of pangrams, so show the player's own first, then
+  // the shortest, and only count the rest.
+  const MAX_PANGRAMS_SHOWN = 10;
+
+  function renderPangramReveal() {
+    const found = new Set(foundWords.filter((f) => f.pangram).map((f) => f.word));
+    const pangrams = puzzle.valid
+      .filter((w) => isPangram(w, puzzle.allowedMask))
+      .sort((a, b) => found.has(b) - found.has(a) || a.length - b.length);
+
+    pangramRevealHeadingEl.textContent =
+      pangrams.length === 1 ? "Today's pangram" : "Today's pangrams";
+    pangramRevealListEl.innerHTML = "";
+    pangrams.slice(0, MAX_PANGRAMS_SHOWN).forEach((word) => {
+      const li = document.createElement("li");
+      const wordSpan = document.createElement("span");
+      wordSpan.textContent = word;
+      li.appendChild(wordSpan);
+      if (found.has(word)) {
+        li.classList.add("is-pangram");
+        const mark = document.createElement("span");
+        mark.className = "pts";
+        mark.textContent = "✓ found";
+        li.appendChild(mark);
+      }
+      pangramRevealListEl.appendChild(li);
+    });
+
+    const hiddenCount = Math.max(pangrams.length - MAX_PANGRAMS_SHOWN, 0);
+    pangramRevealMoreEl.textContent = `and ${hiddenCount} more`;
+    pangramRevealMoreEl.classList.toggle("hidden", hiddenCount === 0);
+  }
+
   function endRound() {
     roundActive = false;
     clearInterval(timerHandle);
@@ -524,6 +560,7 @@
     finalRankEl.textContent = getRank(score, maxScore);
     const hasPangram = foundWords.some((f) => f.pangram);
     pangramNoteEl.classList.toggle("hidden", !hasPangram);
+    renderPangramReveal();
     saveConfirmEl.classList.add("hidden");
     playerNameInput.value = "";
 
