@@ -261,7 +261,11 @@
   const finalScoreEl = $("finalScore");
   const finalRankEl = $("finalRank");
   const pangramNoteEl = $("pangramNote");
+  const pangramRevealHeadingEl = $("pangramRevealHeading");
+  const pangramRevealListEl = $("pangramRevealList");
+  const pangramRevealMoreEl = $("pangramRevealMore");
   const submitScoreForm = $("submitScoreForm");
+  const practiceNoteEl = $("practiceNote");
   const playerNameInput = $("playerName");
   const saveConfirmEl = $("saveConfirm");
   const playAgainBtn = $("playAgainBtn");
@@ -515,6 +519,58 @@
     }, 1000);
   }
 
+  // The end screen reveals the pangrams and replays use the same letters, so
+  // only the first finished round of the day may go on the leaderboard.
+  const FIRST_ROUND_KEY = "wordhive-first-round-date";
+  let firstRoundFinished = false;
+  try {
+    firstRoundFinished = localStorage.getItem(FIRST_ROUND_KEY) === dateStr;
+  } catch (e) {
+    // Storage is unavailable, so the limit lasts until the page is reloaded.
+  }
+
+  function markFirstRoundFinished() {
+    firstRoundFinished = true;
+    try {
+      localStorage.setItem(FIRST_ROUND_KEY, dateStr);
+    } catch (e) {
+      console.warn("Word Hive could not record the finished round.", e);
+    }
+  }
+
+  // Some hives have dozens of pangrams, so show the player's own first, then
+  // the shortest, and only count the rest.
+  const MAX_PANGRAMS_SHOWN = 10;
+
+  function renderPangramReveal() {
+    const found = new Set(foundWords.filter((f) => f.pangram).map((f) => f.word));
+    const pangrams = puzzle.valid
+      .filter((w) => isPangram(w, puzzle.allowedMask))
+      .sort((a, b) => found.has(b) - found.has(a) || a.length - b.length);
+
+    pangramRevealHeadingEl.textContent =
+      pangrams.length === 1 ? "Today's pangram" : "Today's pangrams";
+    pangramRevealListEl.innerHTML = "";
+    pangrams.slice(0, MAX_PANGRAMS_SHOWN).forEach((word) => {
+      const li = document.createElement("li");
+      const wordSpan = document.createElement("span");
+      wordSpan.textContent = word;
+      li.appendChild(wordSpan);
+      if (found.has(word)) {
+        li.classList.add("is-pangram");
+        const mark = document.createElement("span");
+        mark.className = "pts";
+        mark.textContent = "✓ found";
+        li.appendChild(mark);
+      }
+      pangramRevealListEl.appendChild(li);
+    });
+
+    const hiddenCount = Math.max(pangrams.length - MAX_PANGRAMS_SHOWN, 0);
+    pangramRevealMoreEl.textContent = `and ${hiddenCount} more`;
+    pangramRevealMoreEl.classList.toggle("hidden", hiddenCount === 0);
+  }
+
   function endRound() {
     roundActive = false;
     clearInterval(timerHandle);
@@ -524,6 +580,10 @@
     finalRankEl.textContent = getRank(score, maxScore);
     const hasPangram = foundWords.some((f) => f.pangram);
     pangramNoteEl.classList.toggle("hidden", !hasPangram);
+    renderPangramReveal();
+    submitScoreForm.classList.toggle("hidden", firstRoundFinished);
+    practiceNoteEl.classList.toggle("hidden", !firstRoundFinished);
+    markFirstRoundFinished();
     saveConfirmEl.classList.add("hidden");
     playerNameInput.value = "";
 
