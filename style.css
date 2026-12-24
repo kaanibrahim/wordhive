@@ -22,7 +22,6 @@
   --font-display: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
   --font-body: "Nunito Sans", "Segoe UI", sans-serif;
 
-  --hs: clamp(64px, 19vw, 104px); /* hex flat width, drives whole honeycomb scale */
   --radius-sm: 10px;
   --radius-md: 16px;
 }
@@ -259,11 +258,14 @@ body {
   display: flex;
   justify-content: center;
   padding: 10px 0 4px;
+  container-type: inline-size;
 }
 
+/* Nine cells in rows of 2, 5 and 2, sized so the row of 5 fits the panel. */
 .hive {
+  --hs: min(20cqw, 104px); /* hex flat width, drives whole honeycomb scale */
   position: relative;
-  width: calc(var(--hs) * 3.1);
+  width: calc(var(--hs) * 5);
   height: calc(var(--hs) * 3.1);
 }
 
@@ -318,6 +320,8 @@ body {
 .hex-pos-4 { transform: translate(calc(-50% - var(--hs) * 0.5), calc(-50% - var(--hs) * 0.866)); }
 .hex-pos-5 { transform: translate(calc(-50% + var(--hs) * 0.5), calc(-50% + var(--hs) * 0.866)); }
 .hex-pos-6 { transform: translate(calc(-50% - var(--hs) * 0.5), calc(-50% + var(--hs) * 0.866)); }
+.hex-pos-7 { transform: translate(calc(-50% + var(--hs) * 2), -50%); }
+.hex-pos-8 { transform: translate(calc(-50% - var(--hs) * 2), -50%); }
 
 .hive.is-shuffling .hex-btn:not(.is-center) { animation: hex-settle 0.32s ease; }
 @keyframes hex-settle {
