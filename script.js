@@ -265,6 +265,7 @@
   const finalScoreEl = $("finalScore");
   const finalRankEl = $("finalRank");
   const pangramNoteEl = $("pangramNote");
+  const pangramRevealEl = document.querySelector(".pangram-reveal");
   const pangramRevealHeadingEl = $("pangramRevealHeading");
   const pangramRevealListEl = $("pangramRevealList");
   const pangramRevealMoreEl = $("pangramRevealMore");
@@ -546,10 +547,18 @@
   // the shortest, and only count the rest.
   const MAX_PANGRAMS_SHOWN = 10;
 
+  // Offensive words count when typed, but the game never suggests them.
+  const UNSUGGESTED_PANGRAMS = new Set([
+    "faggotries", "kaffirbooms", "negroheads", "negroidal", "negroization",
+    "niggerdoms", "niggerheads", "pronegroism", "protonegroid", "schvartze",
+    "schvartzes", "schwartze", "schwartzes", "towelheads"
+  ]);
+
   function renderPangramReveal() {
     const found = new Set(foundWords.filter((f) => f.pangram).map((f) => f.word));
     const pangrams = [...WORD_SET]
       .filter((w) => isPangram(w, puzzle.allowedMask))
+      .filter((w) => found.has(w) || !UNSUGGESTED_PANGRAMS.has(w))
       .sort((a, b) => found.has(b) - found.has(a) || a.length - b.length);
 
     pangramRevealHeadingEl.textContent =
@@ -573,6 +582,7 @@
     const hiddenCount = Math.max(pangrams.length - MAX_PANGRAMS_SHOWN, 0);
     pangramRevealMoreEl.textContent = `and ${hiddenCount} more`;
     pangramRevealMoreEl.classList.toggle("hidden", hiddenCount === 0);
+    pangramRevealEl.classList.toggle("hidden", pangrams.length === 0);
   }
 
   function endRound() {
