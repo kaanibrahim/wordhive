@@ -265,6 +265,7 @@
   const pangramRevealListEl = $("pangramRevealList");
   const pangramRevealMoreEl = $("pangramRevealMore");
   const submitScoreForm = $("submitScoreForm");
+  const practiceNoteEl = $("practiceNote");
   const playerNameInput = $("playerName");
   const saveConfirmEl = $("saveConfirm");
   const playAgainBtn = $("playAgainBtn");
@@ -518,6 +519,25 @@
     }, 1000);
   }
 
+  // The end screen reveals the pangrams and replays use the same letters, so
+  // only the first finished round of the day may go on the leaderboard.
+  const FIRST_ROUND_KEY = "wordhive-first-round-date";
+  let firstRoundFinished = false;
+  try {
+    firstRoundFinished = localStorage.getItem(FIRST_ROUND_KEY) === dateStr;
+  } catch (e) {
+    // Storage is unavailable, so the limit lasts until the page is reloaded.
+  }
+
+  function markFirstRoundFinished() {
+    firstRoundFinished = true;
+    try {
+      localStorage.setItem(FIRST_ROUND_KEY, dateStr);
+    } catch (e) {
+      console.warn("Word Hive could not record the finished round.", e);
+    }
+  }
+
   // Some hives have dozens of pangrams, so show the player's own first, then
   // the shortest, and only count the rest.
   const MAX_PANGRAMS_SHOWN = 10;
@@ -561,6 +581,9 @@
     const hasPangram = foundWords.some((f) => f.pangram);
     pangramNoteEl.classList.toggle("hidden", !hasPangram);
     renderPangramReveal();
+    submitScoreForm.classList.toggle("hidden", firstRoundFinished);
+    practiceNoteEl.classList.toggle("hidden", !firstRoundFinished);
+    markFirstRoundFinished();
     saveConfirmEl.classList.add("hidden");
     playerNameInput.value = "";
 

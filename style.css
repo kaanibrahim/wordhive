@@ -480,6 +480,8 @@ body {
 .pangram-reveal .found-list { justify-content: center; }
 .pangram-more { color: var(--comb-700); font-size: 0.9rem; margin: 8px 0 0; }
 
+.practice-note { color: var(--comb-800); font-weight: 700; max-width: 340px; margin: 0 auto; }
+
 .submit-score-form { max-width: 340px; margin: 0 auto; }
 .submit-score-form label {
   display: block;
