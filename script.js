@@ -1,6 +1,7 @@
 /* ==========================================================================
    Word Wheel
-   WORD_LIST and EXTRA_WORDS are provided by words.js and words-extra.js
+   WORD_LIST, EXTRA_WORDS and DAILY_WORDS are provided by words.js,
+   words-extra.js and daily-words.js
    (loaded before this file).
    ========================================================================== */
 
@@ -98,8 +99,6 @@
      Word list indexing — precompute a 26-bit letter mask per word so
      puzzle generation and word validation are cheap bitwise checks.
      ------------------------------------------------------------------ */
-  const VOWELS = new Set(["a", "e", "i", "o", "u"]);
-
   function letterBit(ch) {
     return 1 << (ch.charCodeAt(0) - 97);
   }
@@ -121,60 +120,40 @@
   /* ------------------------------------------------------------------
      Daily puzzle generation
      ------------------------------------------------------------------ */
-  const HIVE_SIZE = 9;
+  const FIRST_DAILY_WORD_DATE = "2026-12-26";
 
-  function maskLetters(mask) {
-    const letters = [];
-    for (let i = 0; i < 26; i++) {
-      if (mask & (1 << i)) letters.push(String.fromCharCode(97 + i));
-    }
-    return letters;
-  }
+  // The wheel already in play when daily words were introduced. Scores may
+  // have been saved against it, so its letters stay as they were.
+  const FIXED_WHEELS = {
+    "2026-12-25": { letters: "amenrstpo", center: "e" }
+  };
 
-  // Every letter set that is exactly spelled out by some word. Building the
-  // hive from one of these guarantees that a pangram always exists.
-  function pangramLetterSets() {
-    return [...new Set(WORD_MASKS)].filter((mask) => {
-      const letters = maskLetters(mask);
-      if (letters.length !== HIVE_SIZE) return false;
-      const vowelCount = letters.filter((c) => VOWELS.has(c)).length;
-      return vowelCount >= 2 && vowelCount <= 4;
-    });
-  }
-
-  function puzzleQuality({ valid, pangramCount }) {
-    return valid.length * 10 + pangramCount * 100;
+  // Walk through a fixed shuffle of DAILY_WORDS, so no wheel comes back until
+  // every word has been used.
+  function dailyWord(dateStr) {
+    const order = seededShuffle(DAILY_WORDS.slice(), mulberry32(hashString("daily-words")));
+    const day = Math.round((Date.parse(dateStr) - Date.parse(FIRST_DAILY_WORD_DATE)) / 86400000);
+    return order[((day % order.length) + order.length) % order.length];
   }
 
   function generatePuzzle(dateStr) {
     const rng = mulberry32(hashString(dateStr));
-    // Compare a handful of random sets and keep the richest. More attempts
-    // would converge on the same few common letters every day.
-    const ATTEMPTS = 20;
-    const letterSets = pangramLetterSets();
-    let best = null;
+    const fixed = FIXED_WHEELS[dateStr];
+    const word = fixed ? "" : dailyWord(dateStr);
+    const letters = fixed ? [...fixed.letters] : seededShuffle([...word], rng);
+    const allowedMask = wordMask(letters.join(""));
+    const playable = WORD_LIST.filter((word, i) => (WORD_MASKS[i] & ~allowedMask) === 0);
+    const wordsWith = (letter) => playable.filter((word) => word.includes(letter));
 
-    for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-      const allowedMask = letterSets[Math.floor(rng() * letterSets.length)];
-      const letters = seededShuffle(maskLetters(allowedMask), rng);
-      const center = letters[Math.floor(rng() * letters.length)];
-      const centerBit = letterBit(center);
-
-      const valid = [];
-      let pangramCount = 0;
-      for (let i = 0; i < WORD_LIST.length; i++) {
-        const wm = WORD_MASKS[i];
-        if ((wm & ~allowedMask) !== 0) continue;
-        if ((wm & centerBit) === 0) continue;
-        valid.push(WORD_LIST[i]);
-        if (wm === allowedMask) pangramCount++;
-      }
-
-      const candidate = { letters, center, valid, pangramCount, allowedMask };
-      if (!best || puzzleQuality(candidate) > puzzleQuality(best)) best = candidate;
+    let center = fixed && fixed.center;
+    if (!center) {
+      // Pick among the letters that leave plenty of words to find.
+      const most = Math.max(...letters.map((letter) => wordsWith(letter).length));
+      const candidates = letters.filter((letter) => wordsWith(letter).length >= most / 2);
+      center = candidates[Math.floor(rng() * candidates.length)];
     }
 
-    return best;
+    return { word, letters, center, valid: wordsWith(center), allowedMask };
   }
 
   /* ------------------------------------------------------------------
@@ -543,8 +522,8 @@
     }
   }
 
-  // Some hives have dozens of pangrams, so show the player's own first, then
-  // the shortest, and only count the rest.
+  // Some wheels have dozens of pangrams, so show the player's own first, then the
+  // day's word, then the shortest, and only count the rest.
   const MAX_PANGRAMS_SHOWN = 10;
 
   // Offensive words count when typed, but the game never suggests them.
@@ -559,7 +538,8 @@
     const pangrams = [...WORD_SET]
       .filter((w) => isPangram(w, puzzle.allowedMask))
       .filter((w) => found.has(w) || !UNSUGGESTED_PANGRAMS.has(w))
-      .sort((a, b) => found.has(b) - found.has(a) || a.length - b.length);
+      .sort((a, b) => found.has(b) - found.has(a) ||
+        (b === puzzle.word) - (a === puzzle.word) || a.length - b.length);
 
     pangramRevealHeadingEl.textContent =
       pangrams.length === 1 ? "Today's pangram" : "Today's pangrams";
