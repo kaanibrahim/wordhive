@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Word Hive — Daily Word Game</title>
-<meta name="description" content="Word Hive: a daily honeycomb word game. Find as many words as you can before time runs out." />
+<title>Word Wheel — Daily Word Game</title>
+<meta name="description" content="Word Wheel: a daily letter wheel word game. Find as many words as you can before time runs out." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,3 93,26 93,74 50,97 7,74 7,26' fill='%23F7B733' stroke='%23241505' stroke-width='5'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,11 +18,11 @@
   <header class="site-header">
     <div class="brand">
       <span class="brand-hex" aria-hidden="true"></span>
-      <span class="brand-name">Word Hive</span>
+      <span class="brand-name">Word Wheel</span>
     </div>
     <div class="puzzle-meta">
       <span class="puzzle-date" id="puzzleDate">—</span>
-      <span class="next-hive">New hive in <span id="nextHiveCountdown">--:--:--</span></span>
+      <span class="next-hive">New wheel in <span id="nextHiveCountdown">--:--:--</span></span>
     </div>
   </header>
 
@@ -32,7 +32,7 @@
 
       <!-- START SCREEN -->
       <div id="startScreen" class="screen start-screen">
-        <h1>Today's hive is ready</h1>
+        <h1>Today's wheel is ready</h1>
         <p class="lede">Spell words of four letters or more using today's nine letters. Every word must use the center letter, and letters can repeat. Longer words score more — find a pangram, using all nine letters, for a big bonus.</p>
 
         <p class="duration-note">Every round lasts <strong>90 seconds</strong>.</p>
@@ -87,7 +87,7 @@
       <div id="endScreen" class="screen end-screen hidden">
         <h1 id="endHeading">Time's up!</h1>
         <p class="end-summary">You found <strong id="finalWordCount">0</strong> words for <strong id="finalScore">0</strong> points.</p>
-        <p class="end-rank">Hive rank: <strong id="finalRank">Beginner</strong></p>
+        <p class="end-rank">Wheel rank: <strong id="finalRank">Beginner</strong></p>
         <p class="pangram-note hidden" id="pangramNote">🐝 Pangram found! You used every letter in one word.</p>
 
         <div class="pangram-reveal">
@@ -139,7 +139,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Word Hive · a new hive every day at midnight London time</p>
+    <p>Word Wheel · a new wheel every day at midnight London time</p>
   </footer>
 
 </div>
@@ -147,6 +147,6 @@
 <script src="words.js?v=3"></script>
 <script src="words-extra.js?v=2"></script>
 <script src="supabase-config.js"></script>
-<script src="script.js?v=9"></script>
+<script src="script.js?v=10"></script>
 </body>
 </html>

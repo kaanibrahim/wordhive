@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Word Hive
+   Word Wheel
    WORD_LIST and EXTRA_WORDS are provided by words.js and words-extra.js
    (loaded before this file).
    ========================================================================== */
@@ -280,7 +280,7 @@
   const leaderboardEmptyEl = $("leaderboardEmpty");
 
   /* ------------------------------------------------------------------
-     Header: date + countdown to next hive
+     Header: date + countdown to next wheel
      ------------------------------------------------------------------ */
   puzzleDateEl.textContent = formatDateHuman(dateStr);
   leaderboardDateEl.textContent = formatDateHuman(dateStr);
@@ -288,7 +288,7 @@
   function tickNextHive() {
     // The countdown is calculated from the current time, so it remains
     // positive after midnight. Detect the date rollover separately so the
-    // puzzle and leaderboard refresh for the new hive.
+    // puzzle and leaderboard refresh for the new wheel.
     if (todayHiveString() !== dateStr) {
       window.location.reload();
       return;
@@ -425,7 +425,7 @@
     const allowed = new Set(puzzle.letters);
     const hasOnlyAllowed = [...word].every((c) => allowed.has(c));
     if (!hasOnlyAllowed) {
-      rejectWord("Uses letters outside the hive");
+      rejectWord("Uses letters outside the wheel");
       return;
     }
     if (foundWords.some((f) => f.word === word)) {
@@ -539,7 +539,7 @@
     try {
       localStorage.setItem(FIRST_ROUND_KEY, dateStr);
     } catch (e) {
-      console.warn("Word Hive could not record the finished round.", e);
+      console.warn("Word Wheel could not record the finished round.", e);
     }
   }
 
@@ -631,7 +631,7 @@
     try {
       localStorage.setItem(leaderboardKey(), JSON.stringify(entries));
     } catch (e) {
-      console.warn("Word Hive could not save leaderboard entries.", e);
+      console.warn("Word Wheel could not save leaderboard entries.", e);
     }
   }
 
@@ -738,7 +738,7 @@
       saveLeaderboard(uniqueLeaderboardEntries(entries).slice(0, 50));
       renderLeaderboard();
     } catch (e) {
-      console.warn("Word Hive could not load leaderboard.txt; using local scores.", e);
+      console.warn("Word Wheel could not load leaderboard.txt; using local scores.", e);
     }
   }
 
@@ -836,7 +836,7 @@
       saveConfirmEl.textContent = "Saved to the leaderboard.";
       saveConfirmEl.classList.remove("hidden");
     } catch (error) {
-      console.warn("Word Hive could not save the shared score.", error);
+      console.warn("Word Wheel could not save the shared score.", error);
       saveConfirmEl.textContent = "Could not save the score. Please try again.";
       saveConfirmEl.classList.remove("hidden");
     } finally {
@@ -854,7 +854,7 @@
     try {
       await loadSharedLeaderboard();
     } catch (error) {
-      console.warn("Word Hive could not load the shared leaderboard.", error);
+      console.warn("Word Wheel could not load the shared leaderboard.", error);
     }
   });
 })();
